@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#37218c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math World">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Math World – Learning Adventure</title>
+<style>
+:root{--bg:#f1f4ff;--text:#253052;--surface:#fff;--chip:#f0efff;--muted:#59617b;--ans:#eeeaff;--ans-h:#dcd5ff;--ans-t:#34257e;--q:#38258e;--sec:#e8eaff;--sec-t:#4437a0;--track:#e8e8ef;--border:#dedaff;--foot:#777;--ok-bg:#b9f5cd;--bad-bg:#ffd0d0;--ok:#15944d;--bad:#d14b4b;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14172b;--text:#e6e9ff;--surface:#1e2240;--chip:#2a2f57;--muted:#a9b0d4;--ans:#2d3260;--ans-h:#3b4180;--ans-t:#e6e9ff;--q:#c9c0ff;--sec:#2d3260;--sec-t:#d6d2ff;--track:#2d3260;--border:#3b4180;--foot:#9aa0c0;--ok-bg:#1d5a3a;--bad-bg:#6a2a2a;--ok:#6be3a2;--bad:#ff8f8f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14172b;--text:#e6e9ff;--surface:#1e2240;--chip:#2a2f57;--muted:#a9b0d4;--ans:#2d3260;--ans-h:#3b4180;--ans-t:#e6e9ff;--q:#c9c0ff;--sec:#2d3260;--sec-t:#d6d2ff;--track:#2d3260;--border:#3b4180;--foot:#9aa0c0;--ok-bg:#1d5a3a;--bad-bg:#6a2a2a;--ok:#6be3a2;--bad:#ff8f8f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Trebuchet MS',Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#37218c,#6654df,#28a8c8);color:#fff;padding:25px 15px;text-align:center}
+header h1{font-size:38px;margin:5px}header p{margin:8px}
+.stats,.game-info{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.stats{margin-top:18px}
+.stat{background:#ffffff25;padding:10px 18px;border-radius:14px;font-weight:bold}
+.container{max-width:1100px;margin:auto;padding:20px}
+.hero{background:linear-gradient(120deg,#ffe5a8,#ffd0dc,#d9d5ff);color:#253052;border-radius:24px;padding:25px;text-align:center;margin-bottom:25px}
+.hero .picture{font-size:75px}.hero h2{margin:5px}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.game-card{border-radius:22px;padding:22px;text-align:center;color:#253052;cursor:pointer;border:3px solid transparent;transition:.25s;box-shadow:0 6px 15px #00000012}
+.game-card:hover{transform:translateY(-7px) scale(1.02);border-color:#fff;box-shadow:0 12px 24px #00000020}
+.game-card .picture{font-size:65px;margin:5px}.game-card h3{margin:8px 0}.game-card p{font-size:14px}
+.add{background:linear-gradient(135deg,#d6ffe1,#9ee8bb)}.sub{background:linear-gradient(135deg,#ffe5b8,#ffc77c)}
+.mul{background:linear-gradient(135deg,#e3dcff,#bdb2ff)}.div{background:linear-gradient(135deg,#d5f8ff,#a3e6ed)}
+.brain{background:linear-gradient(135deg,#ffe0f4,#f8bce6)}
+button{border:none;border-radius:13px;padding:12px 20px;font-size:15px;font-weight:bold;cursor:pointer;transition:.2s;font-family:inherit}
+button:hover{transform:scale(1.04)}
+.play-btn{background:#4937bc;color:#fff}.secondary{background:var(--sec);color:var(--sec-t)}
+#gameScreen{display:none;background:var(--surface);border-radius:24px;padding:22px;box-shadow:0 8px 30px #00000012;text-align:center}
+.game-heading{font-size:26px;margin:5px}
+.game-picture{font-size:65px;margin:10px;animation:bounce 1.5s infinite}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+.game-info{gap:10px;margin:15px 0}
+.info{background:var(--chip);padding:10px 15px;border-radius:12px;font-weight:bold}
+.progress{height:12px;background:var(--track);border-radius:20px;overflow:hidden;margin:15px 0}
+#progressBar{width:0;height:100%;background:linear-gradient(90deg,#31c78b,#6654df);transition:.3s}
+#question{font-size:32px;font-weight:bold;margin:25px 0;color:var(--q)}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:550px;margin:20px auto}
+.answer{background:var(--ans);color:var(--ans-t);font-size:23px;min-height:65px;border:2px solid transparent}
+.answer:hover{background:var(--ans-h)}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:var(--ok-bg);border-color:#25aa63}
+.answer.wrong{background:var(--bad-bg);border-color:#e54c4c}
+#feedback{min-height:55px;font-size:18px;font-weight:bold;margin:15px}
+#explanation{font-size:15px;color:var(--muted)}
+#result{display:none;text-align:center;padding:25px;background:var(--surface);border-radius:24px}
+#result .trophy{font-size:85px}#result h2{font-size:30px}
+select{padding:12px;border:2px solid var(--border);border-radius:12px;font-size:15px;margin:8px;background:var(--surface);color:var(--text)}
+#difficultyArea{margin:15px;text-align:center}
+footer{text-align:center;padding:25px;color:var(--foot)}
+@media(max-width:500px){header h1{font-size:29px}#question{font-size:26px}#choices{gap:8px}.answer{font-size:19px;padding:10px}.container{padding:12px}}
+#story{font-size:20px;min-height:30px;margin-top:10px}.hp{height:14px;max-width:300px;margin:6px auto;background:var(--track);border-radius:9px;overflow:hidden}.hp i{display:block;height:100%;background:#e54c4c;transition:.4s}.confetti{position:fixed;top:-30px;font-size:26px;animation:fall 3s linear forwards;pointer-events:none;z-index:50}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌍 MATH WORLD 🚀</h1>
+  <p>Play • Learn • Explore • Become a Math Champion!</p>
+  <div class="stats">
+    <div class="stat">⭐ Points: <span id="totalPoints">0</span></div>
+    <div class="stat">🪙 Coins: <span id="totalCoins">0</span></div>
+    <div class="stat">🏆 Best: <span id="bestScore">0</span></div>
+  </div>
+</header>
+
+<div class="container">
+<section class="hero">
+  <div class="picture">🧙‍♂️ 🏰 🐉</div>
+  <h2>Welcome to the World of Numbers!</h2>
+  <p>Nine exciting adventures are waiting for you. Challenge yourself and become a Mathematics Champion!</p>
+</section>
+
+<div id="homeScreen">
+  <h2 style="text-align:center">🎮 Choose Your Adventure</h2>
+  <div id="difficultyArea">
+    <label><b>Choose Difficulty:</b></label>
+    <select id="difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+  </div>
+  <div id="badges" style="text-align:center;margin:12px"></div>
+  <div class="game-grid" id="grid">
+    <div class="game-card add" onclick="startGame('addition')"><div class="picture">🍎 ➕ 💎</div><h3>1. Addition Adventure</h3><p>Collect golden coins by solving addition challenges!</p><button class="play-btn">Start Adventure</button></div>
+    <div class="game-card sub" onclick="startGame('subtraction')"><div class="picture">🏴‍☠️ 💰 🗝️</div><h3>2. Treasure Escape</h3><p>Find hidden treasures by solving subtraction problems!</p><button class="play-btn">Find Treasure</button></div>
+    <div class="game-card mul" onclick="startGame('multiplication')"><div class="picture">⚔️ 🐲 🛡️</div><h3>3. Multiplication Battle</h3><p>Defeat monsters using your multiplication skills!</p><button class="play-btn">Enter Battle</button></div>
+    <div class="game-card div" onclick="startGame('division')"><div class="picture">🍬 🎁 🐻</div><h3>4. Division Quest</h3><p>Share treasures equally and complete the quest!</p><button class="play-btn">Start Quest</button></div>
+    <div class="game-card brain" onclick="startGame('brain')"><div class="picture">🧠 🔍 💡</div><h3>5. Brain Master</h3><p>Solve number patterns, riddles and logical puzzles!</p><button class="play-btn">Train Your Brain</button></div>
+  </div>
+</div>
+
+<section id="gameScreen">
+  <button class="secondary" onclick="goHome()">⬅ Back to Home</button>
+  <div class="game-picture" id="gamePicture">🎮</div>
+  <h2 class="game-heading" id="gameTitle">Game</h2>
+  <div class="game-info">
+    <div class="info">❤️ Lives: <span id="lives">3</span></div>
+    <div class="info">⭐ Score: <span id="score">0</span></div>
+    <div class="info">⏱ Time: <span id="timer">60</span>s</div>
+    <div class="info">📝 Question: <span id="questionNo">1</span>/<span id="qTotal">10</span></div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div id="story"></div>
+  <div id="question">Ready?</div>
+  <div id="choices"></div>
+  <div id="feedback"></div>
+  <div id="explanation"></div>
+  <button id="nextBtn" class="play-btn" style="display:none" onclick="nextQuestion()">Next Question ➜</button>
+</section>
+
+<section id="result">
+  <div class="trophy">🏆</div>
+  <h2>Adventure Completed!</h2>
+  <h3 id="resultMessage">Amazing work!</h3>
+  <p>⭐ Your Score: <b id="finalScore">0</b></p>
+  <p>🎯 Accuracy: <b id="accuracy">0%</b></p>
+  <p>🪙 Coins Earned: <b id="earnedCoins">0</b></p>
+  <p id="resultAdvice"></p>
+  <div id="review"></div>
+  <button class="play-btn" onclick="goHome()">Play Another Game</button>
+  <button class="secondary" onclick="restartGame()">Play Again</button>
+</section>
+</div>
+
+<footer>🌟 Math World | Learning is an Adventure! 🌟</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const G={addition:["🍎 Addition Adventure","🍎💎"],subtraction:["🏴‍☠️ Treasure Escape","🏴‍☠️🗝️"],multiplication:["⚔️ Multiplication Battle","🐲⚔️"],division:["🍬 Division Quest","🍬🎁"],brain:["🧠 Brain Master","🧠💡"],tables:["✖️ Times Tables","✖️🔢"],fractions:["🍕 Fraction Pizza","🍕🍰"],place:["🏛️ Place Value Palace","🏛️🔟"],time:["⏰ Time and Money","⏰🪙"]};
+let S={best:0,stars:{},badges:[],played:[],day:"",dayStreak:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mw2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("mw2",JSON.stringify(S))}catch(e){}};
+(function(){const t=new Date().toDateString();if(S.day!==t){S.dayStreak=S.day===new Date(Date.now()-864e5).toDateString()?S.dayStreak+1:1;S.day=t;save()}})();
+let game="",questions=[],index=0,score=0,lives=3,correct=0,coins=0,time=60,timerInterval,locked=false,totalPoints=0,totalCoins=0,streak=0,maxStreak=0,wrong=[],isRetry=false,muted=false,ac;
+
+function beep(f,d=.15,t="sine",delay=0){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+delay;o.type=t;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const ding=()=>{beep(660,.12);beep(880,.2,"sine",.12)},buzz=()=>beep(150,.3,"sawtooth");
+function toggleMute(){muted=!muted;$("muteBtn").innerText=muted?"🔇":"🔊"}
+function confetti(){for(let i=0;i<40;i++){const s=document.createElement("span");s.className="confetti";s.innerText=["🎉","⭐","✨","🎊"][i%4];s.style.left=random(0,95)+"vw";s.style.animationDelay=Math.random()+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),4000)}}
+
+function gen(t){
+  const L=$("difficulty").value,[mn,mx]={easy:[5,20],medium:[30,100],hard:[100,500]}[L];
+  let a,b,ans,q,ex,tr=[];
+  if(t==="addition"){a=random(mn,mx);b=random(mn,mx);ans=a+b;q=`${a} + ${b} = ?`;ex=`${a} + ${b} = ${ans}. Carry 1 when a column adds past 9.`}
+  else if(t==="subtraction"){a=random(mn,mx);b=random(mn,a);ans=a-b;q=`${a} − ${b} = ?`;ex=`${a} − ${b} = ${ans}. Check: ${ans} + ${b} = ${a}.`}
+  else if(t==="multiplication"||t==="tables"){
+    if(t==="tables"){const n=+$("tableNum").value;a=n||random(2,12);b=random(1,12)}
+    else if(L==="easy"){a=random(2,9);b=random(2,9)}
+    else if(L==="medium"){a=random(5,20);b=random(2,12)}
+    else{a=random(12,35);b=random(5,20)}
+    ans=a*b;q=`${a} × ${b} = ?`;ex=`${a} × ${b} = ${ans}. That is ${b} groups of ${a}.`;tr=[ans+a,ans-a,ans+b,ans-b]}
+  else if(t==="division"){
+    b=L==="easy"?random(2,10):L==="medium"?random(2,15):random(5,25);
+    ans=random(2,L==="hard"?40:20);a=b*ans;q=`${a} ÷ ${b} = ?`;
+    ex=`${a} shared into ${b} equal groups gives ${ans} in each group.`;tr=[b,ans+1,ans-1]}
+  else if(t==="fractions"){
+    if(random(0,1)){const d=[2,3,4,5,10][random(0,L==="easy"?2:4)],n=random(1,d-1),w=random(2,L==="hard"?12:6);
+      ans=n*w;q=`What is ${n}/${d} of ${d*w}?`;ex=`${d*w} ÷ ${d} = ${w}, then ${w} × ${n} = ${ans}.`;tr=[w,d*w-ans,ans+w]}
+    else{const d=random(2,5),n=random(1,d-1),m=random(2,L==="easy"?4:9);
+      ans=n*m;q=`${n}/${d} = ?/${d*m}`;ex=`Multiply top and bottom by ${m}: ${n} × ${m} = ${ans}.`;tr=[n+m,d*m-ans]}}
+  else if(t==="place"){
+    const len=L==="easy"?3:L==="medium"?4:5,names=["ones","tens","hundreds","thousands","ten-thousands"];
+    const dg=Array.from({length:len},()=>random(1,9)),num=Number(dg.join("")),p=random(0,len-1),d=dg[len-1-p];
+    if(random(0,1)){ans=d;q=`What is the digit in the ${names[p]} place of ${num.toLocaleString("en-US")}?`;tr=[d*10**p]}
+    else{ans=d*10**p;q=`What is the value of the digit in the ${names[p]} place of ${num.toLocaleString("en-US")}?`;tr=[d,d*10**(p+1),d*10**Math.max(p-1,0)]}
+    ex=`In ${num.toLocaleString("en-US")}, the ${names[p]} digit is ${d}, worth ${(d*10**p).toLocaleString("en-US")}.`}
+  else if(t==="time"){
+    const r=random(1,4);
+    if(r===1){const h=random(1,11),m=[15,30,45][random(0,2)];ans=60-m;q=`The clock shows ${h}:${m}. How many minutes until ${h+1}:00?`;ex=`60 − ${m} = ${ans} minutes.`;tr=[m]}
+    else if(r===2){const h=random(2,L==="easy"?4:9);ans=h*60;q=`How many minutes are in ${h} hours?`;ex=`${h} × 60 = ${ans}.`;tr=[h*10,h*100]}
+    else if(r===3){const p=random(5,L==="hard"?95:45),pay=Math.ceil((p+1)/10)*10+random(0,1)*10;ans=pay-p;q=`A toy costs ${p} coins. You pay ${pay} coins. How much change do you get?`;ex=`${pay} − ${p} = ${ans} coins.`;tr=[pay+p]}
+    else{const n=random(2,L==="easy"?5:9),p=random(2,L==="easy"?9:25);ans=n*p;q=`${n} stickers cost ${p} coins each. What is the total?`;ex=`${n} × ${p} = ${ans} coins.`;tr=[n+p]}}
+  else return brain(L);
+  return {q,answer:ans,explanation:ex,traps:tr};
+}
+
+function brain(L){
+  const t=random(1,7);let q,ans,ex,tr=[],a,b;
+  if(t===1){const s=random(1,10),st=random(2,L==="hard"?12:6);q=`Find the next number:<br>${[0,1,2,3].map(i=>s+st*i).join(", ")}, ?`;ans=s+st*4;ex=`It goes up by ${st} each time, so the next number is ${ans}.`;tr=[ans-st,ans+st]}
+  else if(t===2){a=random(3,L==="easy"?15:40);b=random(3,L==="easy"?15:40);q=`? + ${a} = ${a+b}`;ans=b;ex=`${a+b} − ${a} = ${b}.`;tr=[a,a+b+a]}
+  else if(t===3){a=random(2,L==="easy"?10:40);q=`I am double ${a}. What number am I?`;ans=a*2;ex=`${a} × 2 = ${ans}.`;tr=[a,a*3]}
+  else if(t===4){a=random(2,10);b=random(2,10);q=`If ${a} × ${b} = ${a*b}, what is ${a*b} ÷ ${b}?`;ans=a;ex=`Division reverses multiplication, so ${a*b} ÷ ${b} = ${a}.`;tr=[b,a*b]}
+  else if(t===5){a=random(10,L==="easy"?30:90);b=random(2,a-1);q=`You have ${a} coins and spend ${b}. How many are left?`;ans=a-b;ex=`${a} − ${b} = ${ans}.`;tr=[a+b]}
+  else if(t===6){const n=Array.from({length:5},()=>random(1,30));ans=n.filter(x=>x%2===0).length;q=`How many even numbers are here?<br>${n.join(", ")}`;ex=`Even numbers end in 0, 2, 4, 6 or 8. There are ${ans}.`;tr=[5-ans]}
+  else{const s=random(1,5);q=`Find the next number:<br>${[s,s*2,s*4,s*8].join(", ")}, ?`;ans=s*16;ex=`Each number is doubled, so the next is ${ans}.`;tr=[s*12,s*8+s]}
+  return {q,answer:ans,explanation:ex,traps:tr};
+}
+
+function makeChoices(ans,tr){
+  const c=[ans];
+  [...tr,ans+10,ans-10,ans+1,ans-1].sort(()=>Math.random()-.5).forEach(v=>{if(c.length<4&&v>=0&&Number.isInteger(v)&&!c.includes(v))c.push(v)});
+  for(let i=0;c.length<4&&i<99;i++){const w=ans+random(-9,9);if(w>=0&&!c.includes(w))c.push(w)}
+  return c.sort(()=>Math.random()-.5);
+}
+
+function story(){
+  const c=correct,n=questions.length;let h="";
+  if(game==="multiplication")h=`🐲 Monster HP<div class="hp"><i style="width:${100-c/n*100}%"></i></div>`;
+  else if(game==="subtraction")h="🗺️ "+Array.from({length:n},(_,i)=>i<c?"👣":"▫️").join("")+" 💰";
+  else if(game==="addition")h="🪙".repeat(c)||"🪙 Collect coins!";
+  else if(game==="division")h="🐻 "+"🍬".repeat(c);
+  $("story").innerHTML=h;
+}
+
+function startGame(type,retry){
+  game=type;isRetry=!!retry;index=0;score=0;lives=3;correct=0;coins=0;streak=0;maxStreak=0;locked=false;wrong=[];
+  questions=retry||Array.from({length:10},()=>gen(game));
+  time=retry?60:{easy:120,medium:90,hard:75}[$("difficulty").value];
+  $("homeScreen").style.display="none";$("result").style.display="none";$("gameScreen").style.display="block";
+  $("gameTitle").innerText=G[game][0];$("gamePicture").innerText=G[game][1];$("qTotal").innerText=questions.length;
+  updateStats();showQuestion();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{time--;$("timer").innerText=time;if(time<=0)endGame("time")},1000);
+}
+
+function showQuestion(){
+  if(index>=questions.length||lives<=0){endGame(lives<=0?"lives":"");return}
+  locked=false;const cur=questions[index];
+  $("question").innerHTML=cur.q;$("feedback").innerText="";$("explanation").innerText="";
+  $("nextBtn").style.display="none";$("questionNo").innerText=index+1;
+  $("progressBar").style.width=(index/questions.length*100)+"%";
+  const area=$("choices");area.innerHTML="";
+  makeChoices(cur.answer,cur.traps||[]).forEach(v=>{const b=document.createElement("button");b.className="answer";b.innerText=v;b.onclick=()=>checkAnswer(v,b);area.appendChild(b)});
+  story();updateStats();
+}
+
+function checkAnswer(value,button){
+  if(locked)return;locked=true;
+  const cur=questions[index],buttons=document.querySelectorAll(".answer"),fb=$("feedback");
+  buttons.forEach(b=>b.disabled=true);
+  if(value===cur.answer){
+    streak++;maxStreak=Math.max(maxStreak,streak);correct++;
+    const bonus=streak>=3?5:0;score+=10+bonus;coins+=10+bonus;
+    button.classList.add("correct");ding();
+    fb.innerText="🎉 Excellent!"+(bonus?` 🔥 ${streak} in a row! +5 bonus`:"");fb.style.color="var(--ok)";
+  }else{
+    streak=0;lives--;wrong.push(cur);button.classList.add("wrong");buzz();
+    buttons.forEach(b=>{if(Number(b.innerText)===cur.answer)b.classList.add("correct")});
+    fb.innerText="💪 Good try! Keep learning!";fb.style.color="var(--bad)";
+  }
+  $("explanation").innerText=cur.explanation;story();updateStats();
+  $("nextBtn").style.display="inline-block";
+  $("nextBtn").innerText=index===questions.length-1||lives===0?"See Results 🏆":"Next Question ➜";
+}
+
+function nextQuestion(){if(!locked)return;index++;showQuestion()}
+
+function updateStats(){
+  $("score").innerText=score;$("lives").innerText="❤️".repeat(lives);$("timer").innerText=time;
+  $("totalPoints").innerText=totalPoints+score;$("totalCoins").innerText=totalCoins+coins;
+}
+
+function endGame(why){
+  if($("result").style.display==="block")return;
+  clearInterval(timerInterval);
+  $("gameScreen").style.display="none";$("result").style.display="block";
+  const n=questions.length,acc=Math.round(correct/n*100),stars=acc>=90?3:acc>=70?2:acc>=40?1:0,nb=[];
+  totalPoints+=score;totalCoins+=coins;
+  if(!isRetry){
+    S.best=Math.max(S.best,score);S.stars[game]=Math.max(S.stars[game]||0,stars);
+    if(!S.played.includes(game))S.played.push(game);
+    const award=b=>{if(!S.badges.includes(b)){S.badges.push(b);nb.push(b)}};
+    award("🥉 First Adventure");if(acc===100)award("💯 Perfectionist");if(maxStreak>=5)award("🔥 Streak Master");if(S.played.length>=Object.keys(G).length)award("🧭 Explorer");
+    save();
+  }
+  $("bestScore").innerText=S.best;$("totalPoints").innerText=totalPoints;$("totalCoins").innerText=totalCoins;
+  $("finalScore").innerText=score;$("accuracy").innerText=acc+"%";$("earnedCoins").innerText=coins;
+  let msg="Keep practising!",adv="Every question you try helps you improve.";
+  if(acc===100){msg="🌟 PERFECT! You are a Math Champion!";adv="You answered every question correctly."}
+  else if(acc>=70){msg="🥇 Excellent Performance!";adv="Wonderful! Keep improving your skills."}
+  else if(acc>=40){msg="👏 Good Effort!";adv="You are making progress. Practise again to improve."}
+  $("resultMessage").innerText=(why==="time"?"⏱ Time is up! ":why==="lives"?"💔 Out of lives! ":"")+msg;
+  $("resultAdvice").innerHTML=`${"⭐".repeat(stars)||"☆"}<br>${adv}`+nb.map(b=>`<br>🎖 New badge: <b>${b}</b>`).join("");
+  $("review").innerHTML=wrong.length?`<h3>📖 Review your mistakes</h3><ul style="text-align:left;max-width:420px;margin:auto">${wrong.map(w=>`<li>${w.q.replace("<br>"," ")} → <b>${w.answer}</b></li>`).join("")}</ul><p><button class="secondary" onclick="startGame(game,wrong)">🔁 Retry mistakes</button></p>`:"";
+  $("progressBar").style.width="100%";
+  if(acc===100){confetti();ding()}
+}
+
+function restartGame(){startGame(game)}
+function goHome(){clearInterval(timerInterval);$("gameScreen").style.display="none";$("result").style.display="none";$("homeScreen").style.display="block";renderHome()}
+function renderHome(){
+  $("bestScore").innerText=S.best;$("dayStreak").innerText=S.dayStreak;
+  $("badges").innerHTML=Object.keys(G).map(k=>`<span class="info">${G[k][1]} ${"⭐".repeat(S.stars[k]||0)||"–"}</span>`).join(" ")+(S.badges.length?"<br><br>"+S.badges.map(b=>`<span class="info">${b}</span>`).join(" "):"");
+}
+
+document.querySelector(".stats").insertAdjacentHTML("beforeend",'<div class="stat">🔥 Day streak: <span id="dayStreak">1</span></div><button class="secondary" id="muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>');
+$("difficultyArea").insertAdjacentHTML("beforeend",'<br><label><b>Times table:</b></label><select id="tableNum"><option value="0">Mixed</option>'+Array.from({length:11},(_,i)=>`<option value="${i+2}">${i+2}×</option>`).join("")+'</select>');
+$("grid").insertAdjacentHTML("beforeend",[["tables","mul","Times Tables","Practise one table (choose it above) or a mix!"],["fractions","div","Fraction Pizza","Slice pizzas and match equal fractions!"],["place","add","Place Value Palace","Ones, tens, hundreds and beyond!"],["time","brain","Time and Money","Read the clock and count your coins!"]].map(([k,c,n,d])=>`<div class="game-card ${c}" onclick="startGame('${k}')"><div class="picture">${G[k][1]}</div><h3>${n}</h3><p>${d}</p><button class="play-btn">Play</button></div>`).join(""));
+document.addEventListener("keydown",e=>{if($("gameScreen").style.display!=="block")return;if(e.key==="Enter"&&locked)nextQuestion();const b=document.querySelectorAll(".answer")[+e.key-1];if(b&&!locked)b.click()});
+renderHome();
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
